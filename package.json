@@ -1,0 +1,23 @@
+{
+  "name": "ai.minecraft",
+  "version": "1.0.0",
+  "description": "COSC 241 final project",
+  "homepage": "https://github.com/aliciaxin/AI.minecraft#readme",
+  "bugs": {
+    "url": "https://github.com/aliciaxin/AI.minecraft/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/aliciaxin/AI.minecraft.git"
+  },
+  "license": "ISC",
+  "author": "",
+  "type": "commonjs",
+  "main": "bottest.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "dependencies": {
+    "mineflayer": "^4.39.0"
+  }
+}
