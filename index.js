@@ -3,15 +3,23 @@ const {spawn} = require('child_process')
 
 const bot = mineflayer.createBot({
     host : 'localhost',
-    port : 54910,
+    port : 60410,
     username : 'Tester'
 })
 
 const python = spawn('python3', ['evaluator.py'])
 
+python.stdout.on('data', chunk => {
+        console.log(chunk.toString())
+    })
+
+    python.stderr.on('data', chunk => {
+        console.error(chunk.toString())
+    })
+
 function statePasser(){
 
-    const playerFilter = (entity) => entity.type === 'monster'
+    const playerFilter = (entity) => entity.type === 'mob'
     const nearestEntity = bot.nearestEntity(playerFilter)
 
     const state = {
@@ -31,9 +39,11 @@ function statePasser(){
         } :null
     }
     python.stdin.write(JSON.stringify(state) + '\n')
+    
 
 }
 "sends information every half second once spawned"
-if (bot.entity = spawned) then
-   setInterval(statePasser, 500)
+bot.once('spawn', () => {
+    setInterval(statePasser, 500)
+})
 
