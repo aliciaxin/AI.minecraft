@@ -1,13 +1,12 @@
 # WORK IN PROGRESS: Monte Carlo Tree Search policy
-    # TODO add depth-limitation where evaluation function is run when depth is reached
     # TODO tidy code, add docstrings
-    # TODO fix integration of the utility function
     # TODO testing
-    # TODO set up parameters: ex. maximum time, c
+    # TODO set up parameters: ex. maximum time, c, maximum depth
     #   add later: n (rollout number)
 
 from math import log
 from gamenode import GameNode
+from evaluator import evaluation_function
 from random import choice as random_choice
 
 ## NODE EXPANSION
@@ -37,26 +36,30 @@ def expand(current_node):
 ## ROLLOUT POLICY
 # TODO
     # by default, rollout policy is to choose an action for the agent uar
-    # needs a function to return the reward for the terminal states --> assume this will be in utility
     # later, add ability to run multiple rollouts per node
-    # TODO need to figure out where the mob's reaction fits into this transition
-def rollout(current_node):
+    # TODO need to figure out where the mob's reaction fits into the state transition
+def rollout(current_node, max_d):
     """
     Rollout from current node to the first terminal state encountered. 
     Policy is to randomly choose a legal action and generate a successor state until a terminal
-    state is reached.
+    state is reached or the depth limit is reached. If the depth limit is reached before the 
     Returns the utility of the terminal state.
     """
-    # while the state is not terminal, use a random action to get a successor
-    while not current_node.isTerminal():
+    d = 0
+    # while the state is not terminal and depth limit not exceeded, use a random action to get a successor
+    while not current_node.isTerminal() and d < max_d:
         actions = current_node.getLegalActions()
         a = random_choice(actions)
         current_node = current_node.getSuccessor(a)
-    # return the reward for the first terminal state 
-    return current_node.reward()
+        d += 1
+    # if a terminal state is reached before the depth limit, return its reward
+    if current_node.isTerminal():
+        return current_node.reward()
+    # otherwise, return the evaluation function at the state when the depth cutoff was reached
+    return evaluation_function(current_node.getState())
 
 # helper for recursive monte carlo tree search 
-def MCTSHelper(current_node, c):
+def MCTSHelper(current_node, c, max_d):
     """
     Explore one path through the Monte Carlo Tree Search tree.
     Returns utility estimate based on rollout for the deepest node explored.
@@ -66,7 +69,7 @@ def MCTSHelper(current_node, c):
 
     # if the node is terminal, get utility using rollout function
     if current_node.isTerminal():
-        rollout_val = rollout(current_node)
+        rollout_val = rollout(current_node, max_d)
 
         # if node is terminal, feeds into rollout to get utility, then gets propagated upwards
 
@@ -77,7 +80,7 @@ def MCTSHelper(current_node, c):
         # expand node to get a child
         child_node = expand(current_node)
         # perform rollout policy from the child to get utility update
-        rollout_val = rollout(child_node)
+        rollout_val = rollout(child_node, max_d)
         # update child's number of rollouts and utility (parent updated in backpropagation step)
         child_node.rollout_num += 1
         child_node.utility += rollout_val
@@ -104,7 +107,7 @@ def MCTSHelper(current_node, c):
                 max_child = child_node
 
         # explore best child
-        rollout_val = MCTSHelper(max_child, c)
+        rollout_val = MCTSHelper(max_child, c, max_d)
 
 
     ## BACKPROPAGATION
@@ -119,12 +122,12 @@ def MCTSHelper(current_node, c):
 
 
 # search function
-def MonteCarloTreeSearch(state, max_time, c):
+def MonteCarloTreeSearch(state, max_time, c, max_d):
     """
     Monte Carlo Tree Search with UCB1 underlying selection policy.
     Returns action to which the most rollouts are allocated.
     """
-    node = GameNode(state, None)
+    node = GameNode(state)
 
     # return None immediately if the initial node is a terminal state
         #TODO what action should we actually take if the initial node is a terminal state?
@@ -136,7 +139,7 @@ def MonteCarloTreeSearch(state, max_time, c):
     # run MCTS helper to build game tree from the current node
     t = 0
     while t < max_time:
-        MCTSHelper(node, c)
+        MCTSHelper(node, c, max_d)
         t += 1
 
     #return action in actions(state) with highest number of rollouts
@@ -155,7 +158,7 @@ def MonteCarloTreeSearch(state, max_time, c):
 
 def test():
     state = "true"
-    MonteCarloTreeSearch(state, 1, 2**0.5)
+    MonteCarloTreeSearch(state, 1, 2**0.5, 10)
         # rollout number
 
 #test()
