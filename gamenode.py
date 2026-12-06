@@ -1,13 +1,14 @@
+# WORK IN PROGRESS: GameNodes for Minecraft zombie combat game tree
+    # TODO implement getLegalActions, reward, getSuccessorState functions
+    # TODO CL: better commenting and docstrings for written functions
+
 class GameNode():
     """
     Game tree node class. Node stores a game tree state, the number of rollouts it has received, and number of wins it is predicted to lead to.
     """
-    def __init__(self, state, parent, rollout_num=0, wins=0, utility=0):
+    def __init__(self, state, rollout_num=0, utility=0):
         self.state = state
         self.rollout_num = rollout_num
-            # TODO make sure this is actually N_i(n)
-        self.wins = wins
-        self.parent = parent
         self.children = dict()
             # dictionary of action -> node with next state
         self.utility = utility
@@ -17,9 +18,6 @@ class GameNode():
 
     def getRolloutNumber(self):
         return self.rollout_num
-
-    def getWins(self):
-        return self.wins
 
     #TODO implement
         # please return a set, and an empty set if no legal actions (not None)
@@ -59,18 +57,16 @@ class GameNode():
             return self.children[action]
         else:
             succ_state = self.getSuccessorState(action)
-            succ = GameNode(succ_state, self)
+            succ = GameNode(succ_state)
             # if the state is terminal, establish its utility as its reward
             if succ.isTerminal():
                 succ.utility = self.reward
             self.children[action] = succ
             return succ
 
+    # list of all actions associated with existing children of given node
     def getChildActions(self):
         return self.children.keys
-
-    # def isChildAction(self, action):
-    #     return action in self.children
 
     # given list of (action, child) pairs, add them to the current node's children
     def updateChildren(self, child_list):
