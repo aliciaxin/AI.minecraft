@@ -29,7 +29,15 @@ class GameNode():
     def isTerminal(self):
         return len(self.getLegalActions()) == 0
 
-    #TODO possibly implement better utility function
+    # TODO implement
+        # if the state is terminal, return its reward
+        # most basic version is to return 1 if it is a win and 0 if it is a loss
+    def reward(self):
+        return None
+
+    #TODO 
+        # this actually seems very complicated, maybe we can hold off on this?
+            #  possibly implement better utility function
             # may possibly have to update tree search helper to account for updated utility function
     # def getUtility(self):
     #     # if state is terminal, return whether it's a win or loss
@@ -37,9 +45,6 @@ class GameNode():
     #         return self.wins
     #     # otherwise, return
     #     return self.wins/self.rollout_num
-
-    def updateUtility(self, num):
-        self.utility += num
 
     #TODO implement
     def getSuccessorState(self, action):
@@ -55,17 +60,19 @@ class GameNode():
         else:
             succ_state = self.getSuccessorState(action)
             succ = GameNode(succ_state, self)
+            # if the state is terminal, establish its utility as its reward
+            if succ.isTerminal():
+                succ.utility = self.reward
             self.children[action] = succ
             return succ
 
-    # def getChildActions(self):
-    #     return self.children.keys
+    def getChildActions(self):
+        return self.children.keys
 
     # def isChildAction(self, action):
     #     return action in self.children
 
-    # TODO implement
-        # given list of (action, child) pairs, add them to the current node's children
+    # given list of (action, child) pairs, add them to the current node's children
     def updateChildren(self, child_list):
         for a, child in child_list:
             self.children[a] = child
