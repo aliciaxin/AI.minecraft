@@ -75,7 +75,7 @@ def MCTSHelper(current_node, c, max_d):
 
     # if node is not fully expanded, then expand and use rollout policy to get utility of child
     #TODO check that this works for an explicitly declared dict
-    if len(current_node.children) != len(current_node.getLegalActions()):
+    elif len(current_node.children) != len(current_node.getLegalActions()):
         # TODO decide whether to generate multiple children - probably do? or at least want to randomly select from actions that haven't been taken yet
         # expand node to get a child
         child_node = expand(current_node)
