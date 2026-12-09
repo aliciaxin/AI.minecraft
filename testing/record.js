@@ -1,10 +1,10 @@
 
 const fs = require('fs')
 const file = __dirname + '/results.csv'
-const agent = process.argv[2] || 'baseline'
+const agent = process.argv[2] || 'baseline' 
 
 function record(message) {
-    if (!message.startsWith('ARENA ')) return
+    if (!message.startsWith('ARENA ')) return //doesn't recive ordenary chat messages  
 
     const parts = message.split(' ')
     const mob = parts[1]
