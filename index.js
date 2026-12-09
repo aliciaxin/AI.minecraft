@@ -1,6 +1,8 @@
 const mineflayer = require('mineflayer')
 const {spawn} = require('child_process')
 
+const { initGameModel } = require('./gameModel') // importing game model
+
 const bot = mineflayer.createBot({
     host : 'localhost',
     port : 60410,
@@ -47,6 +49,11 @@ function statePasser(){
 }
 "sends information every half second once spawned"
 bot.once('spawn', () => {
-    setInterval(statePasser, 500)
-})
+    const model = initGameModel(bot)
 
+    setInterval(statePasser, 500)
+
+    bot.on('physicsTick', () => {   // tick counter
+        model.tickTimers()
+    })
+})
