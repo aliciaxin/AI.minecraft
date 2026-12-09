@@ -7,6 +7,9 @@ const bot = mineflayer.createBot({
     username : 'Tester'
 })
 
+const record = require('./testing/record')
+bot.on('messagestr', record)
+
 const python = spawn('python3', ['evaluator.py'])
 
 python.stdout.on('data', chunk => {
