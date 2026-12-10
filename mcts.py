@@ -66,8 +66,6 @@ def MCTSHelper(current_node, c, max_d):
     Returns utility estimate based on rollout for the deepest node explored.
     """ 
 
-   #sys.stderr.write(f"current state: {current_node.state} \n")
-
     ## TREE POLICY
 
     # if the node is terminal, get utility using rollout function
@@ -131,14 +129,6 @@ def MonteCarloTreeSearch(state, max_time, c, max_d):
     """
     node = GameNode(state)
 
-    sys.stderr.write(f"state before: {node.getLegalActions()} \n")
-    sys.stderr.write(f"max_time before: {max_time} \n")
-    sys.stderr.write(f"c before: {c} \n")
-    sys.stderr.write(f"max_d: {max_d} \n")
-    sys.stderr.write(f"state before: {node.getState()} \n")
-    sys.stderr.write(f"actions before: {node.getLegalActions()} \n")
-    sys.stderr.write(f"children before: {node.children} \n")
-
     # return None immediately if the initial node is a terminal state
         #TODO what action should we actually take if the initial node is a terminal state?
     if len(node.getLegalActions()) == 0:
@@ -150,9 +140,6 @@ def MonteCarloTreeSearch(state, max_time, c, max_d):
     t = 0
     while t < max_time:
         MCTSHelper(node, c, max_d)
-        sys.stderr.write(f"node state: {node.state} \n")
-        sys.stderr.write(f"node children: {node.children} \n")
-        sys.stderr.write(f"t: {t} \n")
         t += 1
 
 
@@ -160,21 +147,18 @@ def MonteCarloTreeSearch(state, max_time, c, max_d):
         #TODO see if the action with max number of rollouts can be stored continuously so that this loop is not continued
     # get legal actions from the current state
     actions = node.getLegalActions()
-    sys.stderr.write(f"actions: {actions} \n")
     # follow those to all the subsequent states and count their rollout numbers
     max_action, max_rollout_num = None, 0
     for a in actions:
         succ = node.getSuccessor(a)
-        sys.stderr.write(f"max act calculating: {max_action} \n")
         if succ.getRolloutNumber() > max_rollout_num:
             max_rollout_num = succ.getRolloutNumber()
             max_action = a
 
-    sys.stderr.write(f"max act: {max_action} \n")
     return max_action
 
 # this passes the result of MonteCarloTreeSearch back to JS
 # MCTS parameters copied from test method below
 for line in sys.stdin:
     state = json.loads(line)
-    print(json.dumps(MonteCarloTreeSearch(state, 10, 2**0.5, 10)), flush=True)
+    print(json.dumps(MonteCarloTreeSearch(state, 2, 2**0.5, 10)), flush=True)

@@ -1,8 +1,6 @@
-# WORK IN PROGRESS: GameNodes for Minecraft zombie combat game tree
+# GameNodes for Minecraft zombie combat game tree
     # TODO implement getLegalActions, reward, getSuccessorState functions
     # TODO CL: better commenting and docstrings for written functions
-
-import sys
 
 class GameNode():
     """
@@ -30,14 +28,9 @@ class GameNode():
         """
         mob = self.state["nearestMonster"]
 
-        # if the agent's health is 0, there is no mob, or the mob's health is 0, then there are no legal next actions (terminal state)
-        sys.stderr.write(f"health 0: {self.state["health"] <= 0} \n")
-        sys.stderr.write(f"mob DNE: {mob is None} \n")
-        if not mob is None:
-            sys.stderr.write(f"mob health 0: {mob["health"] <= 0} \n")
-
+        # if the agent's health is 0, there is no mob, or the mob's health is 0, 
+        # then there are no legal next actions (terminal state)
         if self.state["health"] <= 0 or mob is None or mob["health"] <= 0:
-            sys.stderr.write(f"no legal actions \n")
             return set()
 
         # since the actions all include an attack, whether the agent actually performs the attack 
@@ -50,7 +43,7 @@ class GameNode():
         # it is a terminal state if bot is dead OR zombie is gone OR zombie is dead
         return self.state['health'] <= 0 or m is None or m['health'] <= 0
 
-    # TODO implement
+    # reward
         # if the state is terminal, return its reward
         # most basic version is to return 1 if it is a win and 0 if it is a loss
         # AX attempted very basic reward model. a problem that I anticipate: could return NEGATIVE NUMBERS
@@ -61,43 +54,20 @@ class GameNode():
             r = r - m['health']
         return r
 
-    #TODO 
-        # this actually seems very complicated, maybe we can hold off on this?
-            #  possibly implement better utility function
-            # may possibly have to update tree search helper to account for updated utility function
-    # def getUtility(self):
-    #     # if state is terminal, return whether it's a win or loss
-    #     if self.isTerminal():
-    #         return self.wins
-    #     # otherwise, return
-    #     return self.wins/self.rollout_num
-
-    #TODO implement
     def getSuccessorState(self, action):
-        sys.stderr.write(f"SUCCESSOR \n")
-        sys.stderr.write(f"self node state before: {self.state} \n")
 
         # weapon information for iron sword
             # TODO make this more flexible (take this as param)
-            # TODO make sure that the tester uses an iron sword
         weapon_baseDamage = 6.0
         weapon_critMultiplier = 1.5
 
-        # const next = JSON.parse(JSON.stringify(state))
+        # copy the dictionaries representing bot state and monster state
+        # so that changing the states to create the next bot state does not edit the original
         next = self.state.copy()
         opp = next["nearestMonster"].copy()
 
-        # if (!next.nearestMonster) return next
-        # TODO is None? or dne?
-            # how does null get translated between js and python?
         if opp is None:
             return next
-
-        # // update timers
-        # if (next.attackCooldown > 0) next.attackCooldown--
-        # if (next.invulnTicks > 0) next.invulnTicks--
-        # if (opp.attackCooldown > 0) opp.attackCooldown--
-        # if (opp.invulnTicks > 0) opp.invulnTicks--
         
         # update timers
         if next["attackCooldown"] > 0:
@@ -109,37 +79,11 @@ class GameNode():
         if opp["invulnTicks"] > 0:
             opp["invulnTicks"] -= 1
 
-        # // minecraft's player walking speed is ~0.21 blocks/tick
-        # if (action === 'fwd_attk' || action === 'jump_fwd_attk') {  // bot moves closer to mob
-        #     opp.distance -= 0.21
-        # } else if (action === 'back_attk' || action === 'backwrd') {    // bot moves further away from mob
-        #     opp.distance += 0.21
-        # }
-
         # minecraft's player walking speed is ~0.21 blocks/tick
         if action == "fwd_attk" or action == "jump_fwd_attk":
             opp["distance"] -= 0.21
         elif action == "back_attk":
             opp["distance"] += 0.21
-
-        # // minecraft's jump height is 0.42 blocks/tick
-        # if (action === 'jump_fwd_attk' && next.onGround) {
-        #     next.velocity.y = 0.42
-        #     next.onGround = false
-        # }
-        # if (!next.onGround) {        // bot is not on ground
-        #     next.velocity.y -= 0.08  // minecraft subtracts 0.08 from velocity.y
-        #     next.velocity.y *= 0.98  // minecraft multiplies velocity.y by 0.98 
-            
-        #     opp.diff_y -= next.velocity.y // diff_y = zombie.position.y - bot.entity.position.y
-
-        #     // bot has reached the ground
-        #     if (opp.diff_y >= 0) {
-        #         opp.diff_y = 0        // reset diff_y
-        #         next.velocity.y = 0
-        #         next.onGround = true
-        #     }
-        # }
 
         # minecraft's jump height is 0.42 blocks/tick
         if action == 'jump_fwd_attk' and next["onGround"]:
@@ -158,23 +102,9 @@ class GameNode():
                 next["velocity"]["y"] = 0
                 next["onGround"] = True
 
-        # // zombie chasing bot
-        # if (opp.distance > 1.5){
-        #     opp.distance -= 0.23  // assuming zombie speed is ~0.23 blocks/tick
-        # }
-
         # zombie chasing bot
         if opp["distance"] > 1.5:
             opp["distance"] -= 0.23  # assuming zombie speed is ~0.23 blocks/tick
-
-        # // bot attacking
-        # if (opp.distance <= 3.0 && next.attackCooldown === 0 && opp.invulnTicks === 0) {
-        #     const isCrit = !next.onGround && next.velocity.y < 0
-        #     opp.health -= isCrit ? weapon.baseDamage * weapon.critMultiplier : weapon.baseDamage
-        #     opp.distance += isCrit ? 1.2 : 0.8   // knockback placehodler
-        #     next.attackCooldown = 13 // rounded up for simplicity
-        #     opp.invulnTicks = 10
-        # }
 
         # bot attacking
         if opp["distance"] <= 3.0 and next["attackCooldown"] == 0 and opp["invulnTicks"] == 0:
@@ -189,21 +119,12 @@ class GameNode():
             opp["invulnTicks"] = 10 #TODO should this only happen if they get hit?
             # TODO are we assuming that the agent hits?
 
-        # // zombie attacking
-        # if (opp.distance <= 1.8 && opp.attackCooldown === 0 && next.invulnTicks === 0) {
-        #     next.health -= 3.0
-        #     opp.attackCooldown = 20
-        #     next.invulnTicks = 10
-        # }
-
         # zombie attacking
         if opp["distance"] <= 1.8 and opp["attackCooldown"] == 0 and next["invulnTicks"] == 0:
             next["health"] -= 3.0
             opp["attackCooldown"] = 20
             next["invulnTicks"] = 10
 
-        sys.stderr.write(f"self node state after: {self.state} \n")
-        sys.stderr.write(f"next node state: {next} \n")
         # return next
         return next
     
