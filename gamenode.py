@@ -19,10 +19,23 @@ class GameNode():
     def getRolloutNumber(self):
         return self.rollout_num
 
-    #TODO implement
-        # please return a set, and an empty set if no legal actions (not None)
+    #TODO this function should check if there's an obstacle that would prevent a mob from moving in the applicable direction
     def getLegalActions(self):
-        return None
+        """
+        Determine the legal actions from the current node. 
+        Possible actions all include a movement direction and swing if cooldown is over. Actions are fwd_attk, back_attk, jump_fwd_attk, wait (stay still and swing).
+        Returns the set of legal actions or an empty set if none exist.
+        """
+        mob = self.state["nearestMonster"]
+
+        # if the agent's health is 0, there is no mob, or the mob's health is 0, then there are no legal next actions (terminal state)
+        if self.state["health"] <= 0 or mob is None or mob["health"] <= 0:
+            return set()
+
+        # since the actions all include an attack, whether the agent actually performs the attack 
+        # (whether the cooldown is over) is checked when an action is given to the agent to do
+
+        return {"fwd_attk", "back_attk", "jump_fwd_attk", "wait"}
 
     def isTerminal(self):
         m = self.state["nearestMonster"]
@@ -73,7 +86,7 @@ class GameNode():
 
     # list of all actions associated with existing children of given node
     def getChildActions(self):
-        return self.children.keys
+        return set(list(self.children))
 
     # given list of (action, child) pairs, add them to the current node's children
     def updateChildren(self, child_list):
