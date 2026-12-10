@@ -18,3 +18,20 @@ Room stays selected between trials.
 Start each trial with `/function arena:zombie`, `/function arena:spider` or `/function arena:skeleton`.
  Tester resets automatically.
 `/function arena:reset` abandons the trial without logging it.
+
+each completed trial appends a new line to testing/results.csv with the trial number, agent label, mob, outcome (win, loss, or timeout)
+
+To run testing enviroment with a baseline agent:
+In index.js, add the following lines immediately after model.tickTimers() inside bot.on('physicsTick', ...) call.
+
+const state = model.getState()
+const action = state.nearestMonster?.distance > 2.5 ? 'fwd_attk' : 'wait'
+model.doAction(state, action)
+
+TODO:
+- Redo trials so that score is based on number of mobs defeated. each trial has multiple stages where each increases number of mobs spawned.
+- Update result recording system to reflext this
+- Update result recording system to pull MCTS expansioms
+- Passing different parameters into MCTS
+
+
