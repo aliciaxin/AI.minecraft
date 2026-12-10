@@ -20,15 +20,9 @@ class GameNode():
         return self.rollout_num
 
     #TODO implement
+        # please return a set, and an empty set if no legal actions (not None)
     def getLegalActions(self):
-        """
-        Determine the legal actions from the current node. 
-        Returns the set of legal actions or an empty set if none exist.
-        """
-        mob = self.state["nearestMonster"]
-        if self.state["health"] <= 0 or mob is None or mob["health"] <= 0:
-            return set()
-        return {"fwd_attk", "wait"}
+        return None
 
     def isTerminal(self):
         m = self.state["nearestMonster"]
