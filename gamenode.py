@@ -207,7 +207,7 @@ class GameNode():
             succ = GameNode(succ_state)
             # if the state is terminal, establish its utility as its reward
             if succ.isTerminal():
-                succ.utility = self.reward
+                succ.utility = self.reward()
             self.children[action] = succ
             return succ
 

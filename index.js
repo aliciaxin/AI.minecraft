@@ -1,5 +1,6 @@
 let model = null
 let latestState = null
+let action = null
 
 const mineflayer = require('mineflayer')
 const {spawn} = require('child_process')
@@ -13,13 +14,13 @@ const bot = mineflayer.createBot({
 })
 
 const record = require('./testing/record')
-bot.on('messagestr', record)
+// bot.on('messagestr', record)
 
 const python = spawn('python3', ['mcts.py'])
 
-python.stdout.on('data', chunk => {
+    python.stdout.on('data', chunk => {
         console.log(chunk.toString())
-        print(chunk.toString())
+        action = JSON.parse(chunk.toString())
     })
 
     python.stderr.on('data', chunk => {
@@ -42,6 +43,8 @@ bot.once('spawn', () => {
 
     bot.on('physicsTick', () => {   // tick counter
         model.tickTimers()
-        // model.doAction(state,action)
+        if (action != null){
+            model.doAction(latestState,action)
+        }
     })
 })

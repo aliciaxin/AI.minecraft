@@ -141,7 +141,7 @@ function initGameModel(bot) {
         }
 
         // auto aim at zombie, thank you Alicia :)
-        bot.lookAt(zombie.position.offset(0,1,0))   // added offset so bot is looking at zombie mid-region, can be adjusted later on
+        bot.lookAt(zombie.position.offset(0,1,0), true)   // added offset so bot is looking at zombie mid-region, can be adjusted later on
 
         // movement controls
         bot.setControlState('forward', action === 'fwd_attk' || action === 'jump_fwd_attk')

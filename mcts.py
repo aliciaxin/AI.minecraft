@@ -71,7 +71,6 @@ def MCTSHelper(current_node, c, max_d):
     # if the node is terminal, get utility using rollout function
     if current_node.isTerminal():
         rollout_val = rollout(current_node, max_d)
-        return rollout_val
         # if node is terminal, feeds into rollout to get utility, then gets propagated upwards
 
     # if node is not fully expanded, then expand and use rollout policy to get utility of child
@@ -132,8 +131,8 @@ def MonteCarloTreeSearch(state, max_time, c, max_d):
 
     # return None immediately if the initial node is a terminal state
         #TODO what action should we actually take if the initial node is a terminal state?
-    if node.isTerminal():
-        return None
+    if len(node.getLegalActions()) == 0:
+        return "wait"
 
     # TODO sort out stopping time - separate times and depths?
         # currently expands limited number of nodes (t nodes - reaches a leaf t times)
@@ -154,6 +153,8 @@ def MonteCarloTreeSearch(state, max_time, c, max_d):
         if succ.getRolloutNumber() > max_rollout_num:
             max_rollout_num = succ.getRolloutNumber()
             max_action = a
+
+    sys.stderr.write(max_action)
     return max_action
 
 # this passes the result of MonteCarloTreeSearch back to JS
