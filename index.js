@@ -14,7 +14,7 @@ const bot = mineflayer.createBot({
 })
 
 const record = require('./testing/record')
-// bot.on('messagestr', record)
+bot.on('messagestr', record)
 
 const python = spawn('python3', ['mcts.py'])
 

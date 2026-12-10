@@ -2,6 +2,8 @@
     # TODO implement getLegalActions, reward, getSuccessorState functions
     # TODO CL: better commenting and docstrings for written functions
 
+import sys
+
 class GameNode():
     """
     Game tree node class. Node stores a game tree state, the number of rollouts it has received, and number of wins it is predicted to lead to.
@@ -29,7 +31,13 @@ class GameNode():
         mob = self.state["nearestMonster"]
 
         # if the agent's health is 0, there is no mob, or the mob's health is 0, then there are no legal next actions (terminal state)
+        sys.stderr.write(f"health 0: {self.state["health"] <= 0} \n")
+        sys.stderr.write(f"mob DNE: {mob is None} \n")
+        if not mob is None:
+            sys.stderr.write(f"mob health 0: {mob["health"] <= 0} \n")
+
         if self.state["health"] <= 0 or mob is None or mob["health"] <= 0:
+            sys.stderr.write(f"no legal actions \n")
             return set()
 
         # since the actions all include an attack, whether the agent actually performs the attack 
@@ -66,6 +74,8 @@ class GameNode():
 
     #TODO implement
     def getSuccessorState(self, action):
+        sys.stderr.write(f"SUCCESSOR \n")
+        sys.stderr.write(f"self node state before: {self.state} \n")
 
         # weapon information for iron sword
             # TODO make this more flexible (take this as param)
@@ -74,8 +84,8 @@ class GameNode():
         weapon_critMultiplier = 1.5
 
         # const next = JSON.parse(JSON.stringify(state))
-        next = self.state
-        opp = next["nearestMonster"]
+        next = self.state.copy()
+        opp = next["nearestMonster"].copy()
 
         # if (!next.nearestMonster) return next
         # TODO is None? or dne?
@@ -192,6 +202,8 @@ class GameNode():
             opp["attackCooldown"] = 20
             next["invulnTicks"] = 10
 
+        sys.stderr.write(f"self node state after: {self.state} \n")
+        sys.stderr.write(f"next node state: {next} \n")
         # return next
         return next
     
