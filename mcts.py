@@ -8,6 +8,7 @@ from math import log
 from gamenode import GameNode
 from evaluator import evaluation_function
 from random import choice as random_choice
+import sys, json
 
 ## NODE EXPANSION
 # TODO
@@ -27,7 +28,7 @@ def expand(current_node):
         #TODO make sure that this set difference works
     actions = actions - current_node.getChildActions()
     # randomly choose one action and use it to generate a successor
-    a = random_choice(actions)
+    a = random_choice(list(actions))
     child_node = current_node.getSuccessor(a)
     # update the current node's dictionary of children
     current_node.updateChildren([(a, child_node)])
@@ -49,7 +50,7 @@ def rollout(current_node, max_d):
     # while the state is not terminal and depth limit not exceeded, use a random action to get a successor
     while not current_node.isTerminal() and d < max_d:
         actions = current_node.getLegalActions()
-        a = random_choice(actions)
+        a = random_choice(list(actions))
         current_node = current_node.getSuccessor(a)
         d += 1
     # if a terminal state is reached before the depth limit, return its reward
@@ -70,7 +71,7 @@ def MCTSHelper(current_node, c, max_d):
     # if the node is terminal, get utility using rollout function
     if current_node.isTerminal():
         rollout_val = rollout(current_node, max_d)
-
+        return rollout_val
         # if node is terminal, feeds into rollout to get utility, then gets propagated upwards
 
     # if node is not fully expanded, then expand and use rollout policy to get utility of child
@@ -101,7 +102,7 @@ def MCTSHelper(current_node, c, max_d):
             child_node = current_node.getSuccessor(action)
             # calculate UCB
                 # UCB_i(n) = U_i(n)/N_i(n) + c sqrt(log(N(parent(n)))/N(n))
-            ucb = (child_node.utility/child_node.rollout_number) + c*(log(current_node.rollout_number)/child_node.rollout_number)**0.5
+            ucb = (child_node.utility/child_node.rollout_num) + c*(log(current_node.rollout_num)/child_node.rollout_num)**0.5
             if ucb > max_ucb:
                 max_ucb = ucb
                 max_child = child_node
@@ -155,6 +156,11 @@ def MonteCarloTreeSearch(state, max_time, c, max_d):
             max_action = a
     return max_action
 
+# this passes the result of MonteCarloTreeSearch back to JS
+# MCTS parameters copied from test method below
+for line in sys.stdin:
+    state = json.loads(line)
+    print(json.dumps(MonteCarloTreeSearch(state, 1, 2**0.5, 10)), flush=True)
 
 def test():
     state = "true"

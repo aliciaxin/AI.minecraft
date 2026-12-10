@@ -25,13 +25,20 @@ class GameNode():
         return None
 
     def isTerminal(self):
-        return len(self.getLegalActions()) == 0
+        m = self.state["nearestMonster"]
+        # it is a terminal state if bot is dead OR zombie is gone OR zombie is dead
+        return self.state['health'] <= 0 or m is None or m['health'] <= 0
 
     # TODO implement
         # if the state is terminal, return its reward
         # most basic version is to return 1 if it is a win and 0 if it is a loss
+        # AX attempted very basic reward model. a problem that I anticipate: could return NEGATIVE NUMBERS
     def reward(self):
-        return None
+        r = self.state['health']
+        m = self.state["nearestMonster"]
+        if m is not None:
+            r = r - m['health']
+        return r
 
     #TODO 
         # this actually seems very complicated, maybe we can hold off on this?
