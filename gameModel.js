@@ -64,7 +64,7 @@ function initGameModel(bot) {
     })
 
     function getState() {
-        const isZombie = (entity) => entity.name === 'zombie' // returns true if entity name is 'zombie'
+        const isZombie = (entity) => entity.type === 'hostile' // returns true if entity type is 'hostile'
         const closestZombie = bot.nearestEntity(isZombie)   // returns the closest zombie to bot
 
         // if no zombie is in range or zombie has been killed
@@ -132,7 +132,7 @@ function initGameModel(bot) {
 
 
     function doAction(state, action) {
-        const zombie = bot.nearestEntity(e => e.name === 'zombie')
+        const zombie = bot.nearestEntity(e => e.type === 'hostile')
 
         if (!zombie || !state.nearestMonster){
             // stop moving
