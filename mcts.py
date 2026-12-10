@@ -66,7 +66,7 @@ def MCTSHelper(current_node, c, max_d):
     Returns utility estimate based on rollout for the deepest node explored.
     """ 
 
-    #sys.stderr.write(f"current state: {current_node.state} \n")
+   #sys.stderr.write(f"current state: {current_node.state} \n")
 
     ## TREE POLICY
 
@@ -131,7 +131,7 @@ def MonteCarloTreeSearch(state, max_time, c, max_d):
     """
     node = GameNode(state)
 
-    #sys.stderr.write(f"state before: {node.getLegalActions()} \n")
+    sys.stderr.write(f"state before: {node.getLegalActions()} \n")
     sys.stderr.write(f"max_time before: {max_time} \n")
     sys.stderr.write(f"c before: {c} \n")
     sys.stderr.write(f"max_d: {max_d} \n")
@@ -150,7 +150,7 @@ def MonteCarloTreeSearch(state, max_time, c, max_d):
     t = 0
     while t < max_time:
         MCTSHelper(node, c, max_d)
-        #sys.stderr.write(f"node state: {node.state} \n")
+        sys.stderr.write(f"node state: {node.state} \n")
         sys.stderr.write(f"node children: {node.children} \n")
         sys.stderr.write(f"t: {t} \n")
         t += 1
