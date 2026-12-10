@@ -9,11 +9,7 @@ def evaluation_function(state):
     health = state["health"]
 
     "define the evaluation function here"
-    evaluation = health
+    evaluation = health*0.8+distance*0.5
 
-    print(evaluation)
     return evaluation
 
-for line in sys.stdin:
-    state = json.loads(line)
-    print(json.dumps(evaluation_function(state)), flush=True)
