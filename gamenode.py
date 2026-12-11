@@ -1,16 +1,11 @@
 # GameNodes for Minecraft zombie combat game tree
-    # TODO implement getLegalActions, reward, getSuccessorState functions
-    # TODO CL: better commenting and docstrings for written functions
-
-import sys
 
 class GameNode():
     """
-    Game tree node class. Node stores a game tree state, the number of rollouts it has received, and number of wins it is predicted to lead to.
+    Game tree node class. Node stores a game tree state, the number of rollouts it has received,
+    a dictionary of actions and corresponding children, and utility estimate for function.
     """
-    def __init__(self, state, rollout_num=0, utility=0,rollout=False):
-        if not rollout:
-            sys.stderr.write("new state \n")
+    def __init__(self, state, rollout_num=0, utility=0):
         self.state = state
         self.rollout_num = rollout_num
         self.children = dict()
@@ -23,11 +18,11 @@ class GameNode():
     def getRolloutNumber(self):
         return self.rollout_num
 
-    #TODO this function should check if there's an obstacle that would prevent a mob from moving in the applicable direction
     def getLegalActions(self):
         """
         Determine the legal actions from the current node. 
-        Possible actions all include a movement direction and swing if cooldown is over. Actions are fwd_attk, back_attk, jump_fwd_attk, wait (stay still and swing).
+        Possible actions all include a movement direction and swing if cooldown is over. 
+        Actions are fwd_attk, back_attk, jump_fwd_attk, wait (stay still and swing).
         Returns the set of legal actions or an empty set if none exist.
         """
         mob = self.state["nearestMonster"]
@@ -39,19 +34,21 @@ class GameNode():
 
         # since the actions all include an attack, whether the agent actually performs the attack 
         # (whether the cooldown is over) is checked when an action is given to the agent to do
-
         return {"fwd_attk", "back_attk", "jump_fwd_attk", "wait"}
 
     def isTerminal(self):
+        """
+        Return whether state is terminal (health of agent or monster is not 0)
+        """
         m = self.state["nearestMonster"]
         # it is a terminal state if bot is dead OR zombie is gone OR zombie is dead
         return self.state['health'] <= 0 or m is None or m['health'] <= 0
 
-    # reward
-        # if the state is terminal, return its reward
-        # most basic version is to return 1 if it is a win and 0 if it is a loss
-        # AX attempted very basic reward model. a problem that I anticipate: could return NEGATIVE NUMBERS
     def reward(self):
+        """
+        Return reward (intended to be called on terminal states). 
+        Reward is difference between agent's health and monster's health.
+        """
         r = self.state['health']
         m = self.state["nearestMonster"]
         if m is not None:
@@ -59,9 +56,13 @@ class GameNode():
         return r
 
     def getSuccessorState(self, action):
+        """
+        Given a node and an action, get a predicted successor state using 
+        information about Minecraft player and zombie entities.
+        Return next state.
+        """
 
         # weapon information for iron sword
-            # TODO make this more flexible (take this as param)
         weapon_baseDamage = 6.0
         weapon_critMultiplier = 1.5
 
@@ -138,23 +139,20 @@ class GameNode():
         Create it if not.
         """
         if action in self.children:
-            sys.stderr.write("exsiting succ \n")
-            sys.stderr.write(f"exsiting succ rollout num: {self.children[action].rollout_num} \n")
             return self.children[action]
         else:
             succ_state = self.getSuccessorState(action)
-            succ = GameNode(succ_state,rollout=True)
+            succ = GameNode(succ_state)
             # if the state is terminal, establish its utility as its reward
             if succ.isTerminal():
                 succ.utility = self.reward()
-            # self.children[action] = succ
             return succ
 
-    # list of all actions associated with existing children of given node
     def getChildActions(self):
+        """Return list of all actions associated with existing children of given node."""
         return set(list(self.children))
 
-    # given list of (action, child) pairs, add them to the current node's children
     def updateChildren(self, child_list):
+        """Given list of (action, child) pairs, add them to the current node's children"""
         for a, child in child_list:
             self.children[a] = child
