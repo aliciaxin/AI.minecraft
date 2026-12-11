@@ -8,6 +8,7 @@ from math import log
 from gamenode import GameNode
 from evaluator import evaluation_function
 from random import choice as random_choice
+from random import random
 import sys, json
 
 ## NODE EXPANSION
@@ -43,7 +44,8 @@ def rollout(current_node, max_d):
     """
     Rollout from current node to the first terminal state encountered. 
     Policy is to randomly choose a legal action and generate a successor state until a terminal
-    state is reached or the depth limit is reached. If the depth limit is reached before the 
+    state is reached or the depth limit is reached. If the depth limit is reached before a terminal state is,
+    then a heuristic evaluation function is used to estimate the deepest state's utility.
     Returns the utility of the terminal state.
     """
     d = 0
@@ -75,15 +77,18 @@ def MCTSHelper(current_node, c, max_d):
 
     # if node is not fully expanded, then expand and use rollout policy to get utility of child
     #TODO check that this works for an explicitly declared dict
-    elif len(current_node.children) != len(current_node.getLegalActions()):
+    elif len(current_node.getChildActions()) != len(current_node.getLegalActions()):
         # TODO decide whether to generate multiple children - probably do? or at least want to randomly select from actions that haven't been taken yet
         # expand node to get a child
         child_node = expand(current_node)
+        sys.stderr.write(f"new child {child_node.state}\n")
         # perform rollout policy from the child to get utility update
         rollout_val = rollout(child_node, max_d)
         # update child's number of rollouts and utility (parent updated in backpropagation step)
         child_node.rollout_num += 1
         child_node.utility += rollout_val
+
+        sys.stderr.write(f"new child rollouts {child_node.rollout_num}\n")
             # TODO figure out if parent will be updated properly from within expand
 
         # if node is not fully expanded, expand to get a child, feed child into rollout to get utility, then gets propagated upwards
@@ -99,9 +104,19 @@ def MCTSHelper(current_node, c, max_d):
         for action in actions:
             # use the action to get the subsequent child node
             child_node = current_node.getSuccessor(action)
+
+            # if child_node.rollout_num == 0:
+            #     sys.stderr.write(f"terminal? {child_node.isTerminal()}\n")
+            #     sys.stderr.write(f"children: {current_node.getChildActions()}\n")
+            #     sys.stderr.write(f"action {action}\n")
+            #     sys.stderr.write(f"child {current_node.children[action].state}\n")
+            #     sys.stderr.write(f"zero child: {child_node.state}\n")
+            #     ucb = -10
             # calculate UCB
                 # UCB_i(n) = U_i(n)/N_i(n) + c sqrt(log(N(parent(n)))/N(n))
             ucb = (child_node.utility/child_node.rollout_num) + c*(log(current_node.rollout_num)/child_node.rollout_num)**0.5
+
+            # NOTE: ties are always broken in favor of the oldest node, this means that the same action is often chosen over and over again, I didn't add tiebreaking because consistent strategy is actually good here - running forward and then backwards doesn't help
             if ucb > max_ucb:
                 max_ucb = ucb
                 max_child = child_node
@@ -154,6 +169,10 @@ def MonteCarloTreeSearch(state, max_time, c, max_d):
         if succ.getRolloutNumber() > max_rollout_num:
             max_rollout_num = succ.getRolloutNumber()
             max_action = a
+        sys.stderr.write(f"action and rollout num: {a, succ.getRolloutNumber()} \n")
+    
+    sys.stderr.write(f"max aciton and rollout num: {max_action, max_rollout_num} \n")
+    #print(f"max aciton and rollout num: {max_action, max_rollout_num} \n")
 
     return max_action
 
@@ -161,4 +180,11 @@ def MonteCarloTreeSearch(state, max_time, c, max_d):
 # MCTS parameters copied from test method below
 for line in sys.stdin:
     state = json.loads(line)
-    print(json.dumps(MonteCarloTreeSearch(state, 2, 2**0.5, 10)), flush=True)
+    sys.stderr.write("for some reason there needs to be a stderr write here for any of them to work... \n")
+    #print(json.dumps(MonteCarloTreeSearch(state, 2, 2**0.5, 10)), flush=True)
+
+    #print(json.dumps(MonteCarloTreeSearch(state, 4, 2**0.5, 10)), flush=True)
+    #print(json.dumps(MonteCarloTreeSearch(state, 5, 2**0.5, 10)), flush=True)
+        # does in fact do the choose one action and keep doing it
+
+    print(json.dumps(MonteCarloTreeSearch(state, 25, 2**0.5, 10)), flush=True)

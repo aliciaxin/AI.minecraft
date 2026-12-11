@@ -2,11 +2,15 @@
     # TODO implement getLegalActions, reward, getSuccessorState functions
     # TODO CL: better commenting and docstrings for written functions
 
+import sys
+
 class GameNode():
     """
     Game tree node class. Node stores a game tree state, the number of rollouts it has received, and number of wins it is predicted to lead to.
     """
-    def __init__(self, state, rollout_num=0, utility=0):
+    def __init__(self, state, rollout_num=0, utility=0,rollout=False):
+        if not rollout:
+            sys.stderr.write("new state \n")
         self.state = state
         self.rollout_num = rollout_num
         self.children = dict()
@@ -134,14 +138,16 @@ class GameNode():
         Create it if not.
         """
         if action in self.children:
+            sys.stderr.write("exsiting succ \n")
+            sys.stderr.write(f"exsiting succ rollout num: {self.children[action].rollout_num} \n")
             return self.children[action]
         else:
             succ_state = self.getSuccessorState(action)
-            succ = GameNode(succ_state)
+            succ = GameNode(succ_state,rollout=True)
             # if the state is terminal, establish its utility as its reward
             if succ.isTerminal():
                 succ.utility = self.reward()
-            self.children[action] = succ
+            # self.children[action] = succ
             return succ
 
     # list of all actions associated with existing children of given node
