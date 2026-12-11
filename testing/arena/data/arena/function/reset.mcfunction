@@ -1,3 +1,5 @@
+tellraw @a[name=Tester] "ARENA_CANCEL"
+
 kill @e[tag=arena_trial]
 kill @e[type=minecraft:arrow,x=0,y=200,z=0,dx=12,dy=5,dz=8]
 gamemode survival Tester
@@ -11,4 +13,5 @@ scoreboard players set Tester arenaDeaths 0
 scoreboard players set #active arena 0
 scoreboard players set #reset arena 0
 scoreboard players set #time arena 0
-data remove storage arena:trial result
+scoreboard players set #kills arena 0
+

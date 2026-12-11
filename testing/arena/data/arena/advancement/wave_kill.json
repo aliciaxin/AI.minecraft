@@ -1,0 +1,11 @@
+{
+  "criteria": {
+    "kill": {
+      "trigger": "minecraft:player_killed_entity",
+      "conditions": {
+        "entity": { "nbt": "{Tags:[\"arena_wave\"]}" }
+      }
+    }
+  },
+  "rewards": { "function": "arena:wave/credit" }
+}

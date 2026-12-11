@@ -1,28 +1,29 @@
-
 const fs = require('fs')
-const file = __dirname + '/results.csv'
-const agent = process.argv[2] || 'baseline' 
+const file = __dirname + '/trial-results.csv'
+const header = 'Trial,Arena,Mob,Rollouts per Decision,Rollout Depth,Mobs Killed,Time (s),Result'
 
-function record(message) {
-    if (!message.startsWith('ARENA ')) return //doesn't recive ordenary chat messages  
+const searchCode = fs.readFileSync(__dirname + '/../mcts.py', 'utf8')
+const settings = searchCode.match(/json\.dumps\(MonteCarloTreeSearch\(state,\s*(\d+),[^,\n]+,\s*(\d+)\)/) //inconsistances in python formating of this require the last part
 
-    const parts = message.split(' ')
-    const mob = parts[1]
-    const result = parts[2]
-    const seconds = Number(parts[3]) / 20
-    const health = Number(parts[4]) / 100
+function record(message, position) {
+    if (position !== 'system') return
+    const trial = message.match(/^ARENA_WAVES (zombie|spider|skeleton) (empty|pillars|corridor) (win|loss|timeout) (\d+) (\d+)$/)
+    if (!trial) return
 
-    if (!fs.existsSync(file)) {
-        console.log('results.csv not found')
+    const [, mob, arena, result, ticks, kills] = trial
+    const seconds = Number(ticks) / 20
+    const rollouts = settings ? settings[1] : ''
+    const depth = settings ? settings[2] : ''
+
+    if (!fs.existsSync(file)) fs.writeFileSync(file, header + '\n')
+    const lines = fs.readFileSync(file, 'utf8').trim().split(/\r?\n/)
+    if (lines[0] !== header) {
+        console.error('Unexpected CSV header; not writing to', file)
         return
     }
 
-    // Count the existing lines to get the trial number
-    const trial = fs.readFileSync(file, 'utf8').trim().split('\n').length
-
-    const row = [trial, agent, mob, result, seconds, health].join(',')
+    const row = [lines.length, arena, mob, rollouts, depth, kills, seconds, result].join(',')
     fs.appendFileSync(file, row + '\n')
-
     console.log(row)
 }
 
