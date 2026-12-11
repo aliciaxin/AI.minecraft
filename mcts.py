@@ -77,7 +77,7 @@ def MCTSHelper(current_node, c, max_d):
         actions = current_node.getLegalActions()
         # calculate UCB for all the legal actions
         child_node = None
-        max_ucb, max_child = 0, None
+        max_ucb, max_child = float('-inf'), None
         for action in actions:
             # use the action to get the subsequent child node
             child_node = current_node.getSuccessor(action)
